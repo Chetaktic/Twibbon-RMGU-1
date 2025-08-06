@@ -1,0 +1,53 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Twibbon Kamera</title>
+  <style>
+    canvas, video { border: 1px solid #ccc; max-width: 100%; }
+    .controls { margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <h2>Pasang Twibbon dari Kamera</h2>
+  <video id="video" width="600" height="600" autoplay></video><br>
+  <button onclick="takePhoto()">Ambil Foto</button><br><br>
+
+  <canvas id="canvas" width="600" height="600"></canvas><br>
+  <div class="controls">
+    <button onclick="downloadImage()">Download</button>
+  </div>
+
+  <script>
+    const video = document.getElementById('video');
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+    const twibbon = new Image();
+    twibbon.src = 'twibbon.png';
+
+    // Aktifkan kamera
+    navigator.mediaDevices.getUserMedia({ video: true })
+      .then(stream => { video.srcObject = stream; })
+      .catch(err => { console.error("Tidak dapat mengakses kamera", err); });
+
+    function takePhoto() {
+      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+      twibbon.onload = () => {
+        ctx.drawImage(twibbon, 0, 0, canvas.width, canvas.height);
+      }
+      if (twibbon.complete) {
+        ctx.drawImage(twibbon, 0, 0, canvas.width, canvas.height);
+      }
+    }
+
+    function downloadImage() {
+      const link = document.createElement('a');
+      link.download = 'twibboned.png';
+      link.href = canvas.toDataURL();
+      link.click();
+    }
+  </script>
+</body>
+</html>
